@@ -1,0 +1,4 @@
+[submodule "docs/dev"]
+	path = docs/dev
+	url = https://github.com/bubio/dev-docs.git
+	branch = metalboy

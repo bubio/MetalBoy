@@ -32,7 +32,7 @@ MetalBoy [--scale 1-8] [--volume 0-100] <rom-path>
 
 ## アーキテクチャ
 
-3 層構成で、依存は `UI → Features → Core` の一方向のみ（詳細は `docs/architecture.md`）。
+3 層構成で、依存は `UI → Features → Core` の一方向のみ（詳細は `docs/dev/architecture.md`）。
 
 - **MetalBoyCore**（static lib, `Sources/Core`）：CPU / Memory / Cartridge / Video(PPU) / Audio(APU) / Joypad。Foundation 以外の OS 依存は禁止（ポータビリティ原則）
 - **MetalBoyFeatures**（static lib, `Sources/Features`）：`MBEmulatorSession`、オプション解析、`.sav` 入出力、エラー→終了コード / 日本語メッセージ変換。UI との境界は `Ports/MBPorts.h` のプロトコル（Input / Render / AudioOut / Log）
@@ -45,7 +45,8 @@ MetalBoy [--scale 1-8] [--volume 0-100] <rom-path>
 ## 作業上の慣習
 
 - TDD 必須。コア修正では `MetalBoy/Tests/MB*Tests.m` に回帰テストを先に追加する（CPU テストはモックバス `MBTestBus` を使う）
-- 正確性の出典は Pan Docs 等の公開資料。実 ROM やテスト ROM の検証で見つかった修正・残課題は `docs/core-fidelity-notes.md` に追記する
+- 正確性の出典は Pan Docs 等の公開資料。実 ROM やテスト ROM の検証で見つかった修正・残課題は `docs/dev/core-fidelity-notes.md` に追記する
+- `docs/dev` は非公開リポジトリ `bubio/dev-docs` の `metalboy` ブランチを指すサブモジュール。資料の変更はサブモジュール内でコミット・プッシュし、本体側の参照も更新する。取得直後は detached HEAD なので `git -C docs/dev switch metalboy` してから編集する
 - コミットメッセージは日本語で、`GameBoy: <変更要約>(Mooneye N/75)` の形式で現在の合格数を付ける
 - ドキュメント・コメントは日本語、識別子は英語、クラス接頭辞は `MB`
 - 機能追加は Spec Kit フロー（`/speckit-specify` → … → `/speckit-implement`）を使い、成果物は `specs/NNN-*/` に置く

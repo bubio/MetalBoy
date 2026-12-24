@@ -96,4 +96,4 @@ grep -c '^PASS' /tmp/mooneye_results.txt
 - `boot_*` 系は電源投入時の状態を見るため BIOS の有無で結果が変わる。`--bios` で
   実 DMG BIOS を `gb.bootROMData` に供給して起動できる。
   `boot_regs-dmg0` は BIOS 供給時のみ PASS が正しい
-- 現状の PASS 数と未通過の内訳は `docs/core-fidelity-notes.md` の「Mooneye 結果」節を参照
+- 現状の PASS 数と未通過の内訳は `docs/dev/core-fidelity-notes.md` の「Mooneye 結果」節を参照

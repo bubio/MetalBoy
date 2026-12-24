@@ -106,9 +106,11 @@ xcodebuild -project MetalBoy.xcodeproj -scheme MetalBoy -destination 'platform=m
 
 ドキュメント:
 
-- [`docs/architecture.md`](docs/architecture.md) — アーキテクチャとポート契約の詳細
-- [`docs/core-fidelity-notes.md`](docs/core-fidelity-notes.md) — 精度検証で判明した実装メモ
+- [`docs/dev/architecture.md`](docs/dev/architecture.md) — アーキテクチャとポート契約の詳細
+- [`docs/dev/core-fidelity-notes.md`](docs/dev/core-fidelity-notes.md) — 精度検証で判明した実装メモ
 - [`specs/`](specs/) — Spec Kit の仕様・設計ドキュメント
+
+`docs/dev` は開発者向け資料の非公開サブモジュールです。ビルドや実行には不要で、アクセス権がある場合のみ `git submodule update --init docs/dev` で取得します。
 
 ## License
 
