@@ -1,0 +1,9 @@
+boot_div-S.gb
+boot_div-dmg0.gb
+boot_div2-S.gb
+boot_hwio-S.gb
+boot_hwio-dmg0.gb
+boot_regs-dmg0.gb
+boot_regs-mgb.gb
+boot_regs-sgb.gb
+boot_regs-sgb2.gb

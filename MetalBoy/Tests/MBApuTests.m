@@ -11,7 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)testSampleGenerationRate {
     MBApu *apu = [[MBApu alloc] initWithDefaults];
     [apu tickDots:70224]; // 1 フレーム分
-    // 出力レート 48kHz(research R-3)→ 1 フレーム(59.727fps)あたり約 800 サンプル×2(int16)
+    // 出力レート 48kHz → 1 フレーム(59.727fps)あたり約 800 サンプル×2(int16)
     NSUInteger pairs = apu.pendingSampleCount / 2;
     XCTAssertGreaterThan(pairs, (NSUInteger)700, "1 フレーム分のサンプル生成");
     XCTAssertLessThan(pairs, (NSUInteger)900);

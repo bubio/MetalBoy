@@ -2,7 +2,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// エラー基盤(FR-011 / contracts/cli.md)。すべての起動失敗原因を分類し、
+/// エラー基盤。すべての起動失敗原因を分類し、
 /// CLI 終了コード(1=ランタイム, 2=引数)への写像を提供する。日本語メッセージ。
 extern NSErrorDomain const MBErrorDomain;
 
@@ -20,10 +20,10 @@ typedef NS_ERROR_ENUM(MBErrorDomain, MBErrorCode) {
     MBErrorCodeEmulationStartFailed  = 11,// 起動処理の失敗(exit 1)
 };
 
-/// エラーから CLI 終了コードを写像(contracts/cli.md: 1=ランタイム, 2=引数)
+/// エラーから CLI 終了コードを写像(1=ランタイム, 2=引数)
 NSUInteger MBExitCodeForError(NSError *error);
 
-/// ユーザー向け 1 行メッセージ(日本語・FR-011)
+/// ユーザー向け 1 行メッセージ(日本語)
 NSString *MBUserFacingMessageForError(NSError *error);
 
 NS_ASSUME_NONNULL_END

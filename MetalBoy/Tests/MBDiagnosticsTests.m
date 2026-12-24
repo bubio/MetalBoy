@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
     XCTAssertFalse(report.passed);
 }
 
-/// 機械可読 JSON: rom / frames / passed / serial / events を持つ(憲法 V)
+/// 機械可読 JSON: rom / frames / passed / serial / events を持つ
 - (void)testJSONContainsResultAndEvents {
     MBTestROMReport *report = [[MBTestROMReport alloc] initWithROMPath:@"/r/a.gb" frames:900];
     for (const char *c = "Passed\n"; *c; c++) [report appendSerialByte:(uint8_t)*c];

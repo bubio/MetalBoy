@@ -2,7 +2,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Game Boy ボタン(data-model.md MBKeyMapping 対応・FR-008)
+/// Game Boy ボタン
 typedef NS_OPTIONS(NSUInteger, MBJoypadButtonMask) {
     MBJoypadButtonRight  = 1 << 0,
     MBJoypadButtonLeft   = 1 << 1,

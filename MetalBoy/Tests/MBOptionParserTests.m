@@ -87,6 +87,30 @@ NS_ASSUME_NONNULL_BEGIN
     XCTAssertNotNil(error);
 }
 
+- (void)testHelpIsRequestedByEitherSpelling {
+    XCTAssertTrue([MBOptionParser argumentsRequestHelp:@[@"--help"]]);
+    XCTAssertTrue([MBOptionParser argumentsRequestHelp:@[@"-h"]]);
+}
+
+- (void)testHelpWinsOverOtherArguments {
+    BOOL help = [MBOptionParser argumentsRequestHelp:@[@"--scale", @"9", @"/tmp/game.gb", @"--help"]];
+    XCTAssertTrue(help);
+}
+
+- (void)testHelpIsNotRequestedByOrdinaryArguments {
+    XCTAssertFalse([MBOptionParser argumentsRequestHelp:@[]]);
+    BOOL help = [MBOptionParser argumentsRequestHelp:@[@"--scale", @"2", @"/tmp/help.gb"]];
+    XCTAssertFalse(help);
+}
+
+- (void)testUsageTextShowsVersionAndOptions {
+    NSString *usage = [[self parser] usageTextWithVersion:@"1.2.3"];
+    XCTAssertTrue([usage hasPrefix:@"MetalBoy 1.2.3\n"]);
+    for (NSString *option in @[@"--scale", @"--volume", @"--help"]) {
+        XCTAssertTrue([usage containsString:option], @"%@", option);
+    }
+}
+
 @end
 
 NS_ASSUME_NONNULL_END

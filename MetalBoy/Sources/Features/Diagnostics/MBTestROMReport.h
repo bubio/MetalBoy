@@ -4,7 +4,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// テスト ROM 実行結果(シリアル出力 + ログイベント)。人間可読テキストと機械可読 JSON の
-/// 両方で報告する(憲法 V)。MBLogPort として MBEmulatorSession に接続できる。
+/// 両方で報告する。MBLogPort として MBEmulatorSession に接続できる。
 @interface MBTestROMReport : NSObject <MBLogPort>
 
 - (instancetype)initWithROMPath:(NSString *)romPath frames:(NSUInteger)frames;

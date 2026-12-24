@@ -1,6 +1,7 @@
 #import "MBAppDelegate.h"
 #import "MBWindowController.h"
 #import "MBAudioEngine.h"
+#import "MBTerminalOutput.h"
 #import "MBOptionParser.h"
 #import "MBLaunchOptions.h"
 #import "MBEmulatorSession.h"
@@ -25,6 +26,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// CLI 起動本体。返り値 = プロセス終了コード(0=正常, 1=ランタイム, 2=引数)
 - (int)applicationMain {
+    MBAttachOutputToLaunchingTerminal();
+
     NSApplication *app = [NSApplication sharedApplication];
     app.delegate = self;
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
@@ -62,29 +65,42 @@ NS_ASSUME_NONNULL_BEGIN
 
     NSError *error = nil;
     MBOptionParser *parser = [[MBOptionParser alloc] init];
+    NSString *version = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    NSString *usage = [parser usageTextWithVersion:version];
+    if ([MBOptionParser argumentsRequestHelp:arguments]) {
+        fprintf(stdout, "%s\n", usage.UTF8String);
+        return 0;
+    }
     MBLaunchOptions *options = [parser parseArguments:arguments error:&error];
     if (options == nil) {
-        // FR-011: 診断メッセージは stderr・終了コードは 0/1/2(FR-005)
+        // 診断メッセージは stderr・終了コードは 0/1/2
         fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
-        fprintf(stderr, "%s\n", parser.usageText.UTF8String);
+        fprintf(stderr, "%s\n", usage.UTF8String);
         return (int)MBExitCodeForError(error);
     }
     self.options = options;
 
     MBEmulatorSession *session = [[MBEmulatorSession alloc] initWithOptions:options error:&error];
     if (session == nil) {
-        //カートリッジ・セーブ復元・エミュ起動エラー → 1 (FR-011)
+        //カートリッジ・セーブ復元・エミュ起動エラー → 1
         fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
         return (int)MBExitCodeForError(error);
     }
 
-    // キー入力割当(FR-a8): 矢印=十字キー / Z=B / X=A / Enter=Start / スペース=Select
+    // キー入力割当: 矢印=十字キー / Z=B / X=A / Enter=Start / スペース=Select
     MBWindowController *window = [[MBWindowController alloc] initWithCGSize:CGSizeMake(160 * options.scale, 144 * options.scale)];
+    if (!window.canRender) {
+        error = [NSError errorWithDomain:MBErrorDomain code:MBErrorCodeWindowUnavailable userInfo:@{
+            NSLocalizedFailureReasonErrorKey: @"Metal を利用できないため起動できません(Metal 対応の Mac が必要です)",
+        }];
+        fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
+        return (int)MBExitCodeForError(error);
+    }
     MBAudioEngine *audio = [[MBAudioEngine alloc] initWithVolumePercent:options.volumePercent];
 
     session.renderPort = window;
     session.audioOutPort = audio;
-    session.logPort = [[MBStderrLogPort alloc] init]; // 未実装挙動の記録(憲法 V)
+    session.logPort = [[MBStderrLogPort alloc] init]; // 未実装挙動の記録
     self.session = session;
     self.windowController = window;
     self.audioEngine = audio;
@@ -102,7 +118,7 @@ NS_ASSUME_NONNULL_BEGIN
 
     // ウィンドウを閉じたらアプリを終了する(windowWillClose: → terminate)
     window.window.delegate = self;
-    // FR-002: メニューを持たない。未設定だと AppKit が既定のアプリメニューを生成するため空にする
+    // メニューを持たない。未設定だと AppKit が既定のアプリメニューを生成するため空にする
     NSApp.mainMenu = [[NSMenu alloc] init];
     [window showWindow:self];
     [NSApp activateIgnoringOtherApps:YES];
@@ -121,7 +137,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Cmd+Q 以外で Cmd/Ctrl/Option が押されている場合は消費しない。
 - (BOOL)dispatchKeyEvent:(NSEvent *)event {
     BOOL pressed = (event.type == NSEventTypeKeyDown);
-    // Cmd+Q は終了操作(FR-002 によりメニューを持たないため、キーモニタで直接処理する)
+    // Cmd+Q は終了操作(メニューを持たないため、キーモニタで直接処理する)
     if (pressed && (event.modifierFlags & NSEventModifierFlagCommand)
         && [event.charactersIgnoringModifiers caseInsensitiveCompare:@"q"] == NSOrderedSame) {
         [NSApp terminate:self];

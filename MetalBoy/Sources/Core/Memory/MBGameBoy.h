@@ -9,7 +9,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// コアのエミュレーションマシン: CPU・メモリ・PPU・APU・Joypad・カートリッジを
-/// 接続し、フレーム単位で駆動する(MBEmulatorState 相当)。UI・OS 非依存(原則 VI)。
+/// 接続し、フレーム単位で駆動する(MBEmulatorState 相当)。UI・OS 非依存。
 @interface MBGameBoy : NSObject
 
 @property (nonatomic, readonly, strong) MBCPU *cpu;
@@ -19,7 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, strong) MBJoypad *joypad;
 @property (nonatomic, readonly, strong) MBCartridge *cartridge;
 
-/// 接続済みのマシンを作る(research R-5: BIOS なしの DMG 電源投入相当で初期化)
+/// 接続済みのマシンを作る(BIOS なしの DMG 電源投入相当で初期化)
 - (nullable instancetype)initWithCartridge:(MBCartridge *)cartridge error:(NSError *_Nullable *_Nullable)error;
 
 /// 1 フレーム分駆動(70224 dots = 17556 M-cycle 相当)。返り値: フレームが完成したら YES

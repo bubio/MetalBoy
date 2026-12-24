@@ -25,3 +25,8 @@ MetalBoy/MetalBoy.xcodeproj/
 *.sav
 
 AGENTS.md
+
+# scripts/ の取得物・成果物
+/.tools/
+/test-roms/
+/dist/

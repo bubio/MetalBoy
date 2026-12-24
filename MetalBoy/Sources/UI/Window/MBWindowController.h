@@ -10,6 +10,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (instancetype)initWithCGSize:(CGSize)contentSize;
 
+/// Metal で描画できる状態か。macOS 10.13 は Metal 非対応の Mac でも動くため、NO なら起動を中止する
+@property (nonatomic, readonly) BOOL canRender;
+
 @end
 
 NS_ASSUME_NONNULL_END

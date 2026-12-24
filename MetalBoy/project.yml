@@ -1,13 +1,21 @@
 name: MetalBoy
 options:
   bundleIdPrefix: com.metalboy
+  # Xcode 16 が対応する下限。arm64 スライスは自動的に 11.0 になる
   deploymentTarget:
-    macOS: "26.0"
+    macOS: "10.13"
   createIntermediateGroups: true
 settings:
   base:
     CLANG_ENABLE_OBJC_ARC: YES
     CLANG_ENABLE_MODULES: YES
+    # アプリのバージョン。リリースタグ(vX.Y.Z)と一致させる
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    # Xcode 27 は 12.0 未満をエラーにするため、その SDK でビルドするときだけ引き上げる(配布物は Xcode 16 で作る)
+    MACOSX_DEPLOYMENT_TARGET[sdk=macosx27*]: "12.0"
+    # 下限の OS に存在しない API を @available なしで使ったらビルドを失敗させる
+    WARNING_CFLAGS: -Werror=unguarded-availability -Werror=unguarded-availability-new
     HEADER_SEARCH_PATHS: $(SRCROOT)/Sources/Core $(SRCROOT)/Sources/Features $(SRCROOT)/Sources/UI
 targets:
   MetalBoyCore:
@@ -35,7 +43,7 @@ targets:
       - path: Sources/UI
     dependencies:
       - sdk: MetalKit.framework
-      - sdk: AVFAudio.framework
+      - sdk: AudioToolbox.framework
       - target: MetalBoyFeatures
       - target: MetalBoyCore
     settings:
@@ -70,10 +78,12 @@ targets:
     platform: macOS
     sources:
       - path: Tests
+      - path: Sources/UI/Audio
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
+      - sdk: AudioToolbox.framework
       - target: MetalBoyFeatures
       - target: MetalBoyCore
 schemes:

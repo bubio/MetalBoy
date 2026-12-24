@@ -9,7 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 #define FLAG_H (1 << 5)
 #define FLAG_C (1 << 4)
 
-#pragma mark - BIOS なし DMG 電源投入相当レジスタ初期値(research R-5 / Pan Docs)
+#pragma mark - BIOS なし DMG 電源投入相当レジスタ初期値(Pan Docs)
 
 static const uint8_t  kPowerOnA = 0x01;
 static const uint8_t  kPowerOnF = 0xB0;   // Z=1 H=1 C=1 N=0
@@ -91,7 +91,7 @@ static inline uint16_t Add16NoZero(uint16_t a, uint16_t b, uint8_t *outFlags) {
         _regH = kPowerOnH;
         _regL = kPowerOnL;
         _sp   = kPowerOnSP;
-        _pc   = 0x0100;      // BIOS 不在 → $0100 から直接開始(FR-007)
+        _pc   = 0x0100;      // BIOS 不在 → $0100 から直接開始
         _ime  = NO;
         _imeDelayed = NO;
         _halted = NO;

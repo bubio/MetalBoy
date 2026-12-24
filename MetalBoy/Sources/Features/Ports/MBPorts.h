@@ -4,7 +4,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// 機能層で UI 固有依存を排除したポート群(憲法原則 VI / contracts/layer-ports.md)。
+/// 機能層で UI 固有依存を排除したポート群。
 /// プロトコルのみをここに配置し、OS 固有実装は UI 層が提供する。
 
 #pragma mark - Input
@@ -29,7 +29,7 @@ typedef NS_ENUM(NSUInteger, MBButton) {
 
 @protocol MBRenderPort <NSObject>
 /// コアが生成した 160x144 RGBA8 ピクセル列(4 バイト/ピクセル)の供給受付。
-/// 実装側で拡大表示等を行う(research R-2)。pixels は NULL 終端ではなく固定 160*144 長。
+/// 実装側で拡大表示等を行う。pixels は NULL 終端ではなく固定 160*144 長。
 - (void)presentFramebuffer:(const uint32_t *)pixels;
 @end
 
@@ -37,7 +37,7 @@ typedef NS_ENUM(NSUInteger, MBButton) {
 
 @protocol MBAudioOutPort <NSObject>
 /// コアが生成した PCM サンプルの供給受付(ステレオ int16、2 サンプル単位/フレーム)。
-/// 音量の適用とキュー管理は UI 側の責務(research R-3)
+/// 音量の適用とキュー管理は UI 側の責務
 - (void)enqueueSamples:(const int16_t *)samples count:(NSUInteger)count;
 @end
 
@@ -45,7 +45,7 @@ typedef NS_ENUM(NSUInteger, MBButton) {
 
 typedef NS_ENUM(NSUInteger, MBLogEvent) {
     MBLogEventInfo,
-    MBLogEventUnimplementedBehavior, // 未実装・未確定挙動の記録(憲法 V)
+    MBLogEventUnimplementedBehavior, // 未実装・未確定挙動の記録
     MBLogEventEmulationError,
 };
 

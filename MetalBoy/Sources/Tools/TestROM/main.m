@@ -5,14 +5,14 @@
 #import "MBTestROMReport.h"
 #import <stdio.h>
 
-// metalboy-testrom(headless 検証ツール・research R-9)
+// metalboy-testrom(headless 検証ツール)
 //
 // 用法: metalboy-testrom <rom> [--frames N] [--json]
 //
 // 指定 ROM をヘッドレス(GUI なし)で指定フレーム数だけ駆動し、
 // シリアル出力($FF01/$FF02 経由)を blargg 形式($0x81 開始)として収集して報告する。
 // 既定は人間可読(シリアル出力を stdout・ログイベントを stderr)、--json は
-// 結果・シリアル出力・ログイベントを 1 つの JSON として stdout に出す(憲法 V)。
+// 結果・シリアル出力・ログイベントを 1 つの JSON として stdout に出す。
 // 終了コード: 0=正常終了, 1=起動・セーブ・実行エラー, 2=引数エラー
 
 int main(int argc, const char *argv[]) {
