@@ -147,4 +147,4 @@ GitHub Release を公開します。CI が検証済みの ZIP と `SHA256SUMS` �
 
 ## License
 
-[MIT](LICENSE) ライセンスで公開予定です(LICENSE ファイルは準備中)。
+[MIT License](LICENSE)

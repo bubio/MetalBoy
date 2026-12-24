@@ -18,7 +18,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/MetalBoy" "$root/dist"
 ditto "$app" "$stage/MetalBoy/MetalBoy.app"
-cp "$root/README.md" "$stage/MetalBoy/"
+cp "$root/README.md" "$root/LICENSE" "$stage/MetalBoy/"
 
 zip="$root/dist/MetalBoy-$version-macos-universal.zip"
 rm -f "$zip"

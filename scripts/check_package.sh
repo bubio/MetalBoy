@@ -34,6 +34,7 @@ version=$(plist CFBundleShortVersionString)
 [ "$(basename "$zip")" = "MetalBoy-$version-macos-universal.zip" ] || fail "ファイル名とバージョン $version が不一致"
 [ -z "$tag" ] || [ "${tag#v}" = "$version" ] || fail "タグ $tag とバージョン $version が不一致"
 [ "$(plist LSMinimumSystemVersion)" = "$min" ] || fail "LSMinimumSystemVersion が $min ではない: $(plist LSMinimumSystemVersion)"
+[ -f "$tmp/MetalBoy/LICENSE" ] || fail "LICENSE が同梱されていない"
 codesign --verify --deep --strict "$app"
 [ "$(lipo -archs "$binary" | tr ' ' '\n' | sort | xargs)" = "arm64 x86_64" ] || fail "Universal ではない: $(lipo -archs "$binary")"
 
