@@ -4,8 +4,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class MBLaunchOptions;
 
-/// CLI 引数契約(contracts/cli.md)の解析。範囲外は既定値への
-/// フォールバックを行わず必ずエラーで失敗する(FR-005)。
+/// CLI 引数契約の解析。範囲外は既定値への
+/// フォールバックを行わず必ずエラーで失敗する。
 /// 許容形式: `[--scale N] [--volume P] <rom-path>`。オプション/位置引数の
 /// 順序は不問。同一オプションの重複は最後の値を採用(テスト容易性の既定動作)。
 @interface MBOptionParser : NSObject

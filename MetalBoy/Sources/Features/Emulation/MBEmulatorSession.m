@@ -12,7 +12,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// 実時間ペース: NTSC Game Boy 59.7275 fps(research R-2/R-3)
+/// 実時間ペース: NTSC Game Boy 59.7275 fps
 static const double kFramesPerSecond = 59.7275;
 
 @interface MBEmulatorSession ()
@@ -56,7 +56,7 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
     }
     _options = options;
 
-    // ROM 存在確認(FR-014)
+    // ROM 存在確認
     if (![[NSFileManager defaultManager] fileExistsAtPath:options.romPath]) {
         if (error) *error = [NSError errorWithDomain:MBErrorDomain
                                                 code:MBErrorCodeROMNotFound
@@ -76,7 +76,7 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
         return nil;
     }
 
-    // カートリッジ解析(MBC0/1/2/3/5 のみ対応・FR-016/FR-012)
+    // カートリッジ解析(MBC0/1/2/3/5 のみ対応)
     NSError *cartError = nil;
     MBCartridge *cartridge = [[MBCartridge alloc] initWithROMData:romData error:&cartError];
     if (cartridge == nil) {
@@ -87,7 +87,7 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
         return nil;
     }
 
-    // セーブファイル復元(FR-013: ROM と同じディレクトリの <ROM名>.sav)
+    // セーブファイル復元(ROM と同じディレクトリの <ROM名>.sav)
     _saveFile = [[MBSaveFile alloc] initWithPath:[MBSaveFile saveFilePathForROMPath:options.romPath]];
     if (cartridge.hasBattery && cartridge.ramSize > 0) {
         NSError *saveError = nil;
@@ -95,7 +95,7 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
         if (savedRAM != nil) {
             NSError *restoreError = nil;
             if (![cartridge restoreRAM:savedRAM error:&restoreError]) {
-                // サイズ不一致・破損は黙って上書きせず起動失敗(research R-7)
+                // サイズ不一致・破損は黙って上書きせず起動失敗
                 if (error) *error = [NSError errorWithDomain:MBErrorDomain
                                                         code:MBErrorCodeSaveLoadFailed
                                                     userInfo:@{NSLocalizedFailureReasonErrorKey:
@@ -121,7 +121,7 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
                                                     @"エミュレーション初期化に失敗しました"}];
         return nil;
     }
-    // 未実装・未定義挙動は logPort へ記録する(憲法 V)
+    // 未実装・未定義挙動は logPort へ記録する
     __weak MBEmulatorSession *weakSelf = self;
     _machine.cpu.unimplementedBehaviorHandler = ^(NSString *message) {
         [weakSelf.logPort logEvent:MBLogEventUnimplementedBehavior message:message];
@@ -153,13 +153,13 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
     [self.machine runFrame];
     self.frameCount++;
 
-    // 描画(research R-2: UI 側 port へピクセル供給)
+    // 描画(UI 側 port へピクセル供給)
     if (self.renderPort != nil) {
         const uint32_t *pixels = (const uint32_t *)self.machine.ppu.framebuffer.bytes;
         [self.renderPort presentFramebuffer:pixels];
     }
 
-    // 音声(research R-3: コアは NR51 パンニング済みのステレオ int16 L/R)
+    // 音声(コアは NR51 パンニング済みのステレオ int16 L/R)
     if (self.audioOutPort != nil) {
         NSMutableData *samples = [self.machine.apu takePendingSamples];
         if (samples.length >= 4) {
@@ -216,7 +216,7 @@ static uint32_t MBJoypadButtonMaskFromButton(MBButton button) {
     }
     self.stopped = YES;
 
-    // セーブ書出し(FR-013: 終了時に SRAM の内容を .sav へ生ダンプ)
+    // セーブ書出し(終了時に SRAM の内容を .sav へ生ダンプ)
     MBCartridge *cartridge = self.machine.cartridge;
     if (cartridge.hasBattery && cartridge.ramSize > 0) {
         NSData *ram = cartridge.currentRAM;

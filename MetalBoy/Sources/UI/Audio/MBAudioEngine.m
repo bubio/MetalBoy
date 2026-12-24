@@ -58,7 +58,7 @@ static const NSUInteger kOutputSampleRate = 48000;
 - (void)enqueueSamples:(const int16_t *)samples count:(NSUInteger)count {
     if (samples == nil || count == 0) return;
     NSData *data = [NSData dataWithBytes:samples length:count * sizeof(int16_t)];
-    // キューが積みすぎる場合は捨てさ(research R-3: 一定のレイテンシを保つ)
+    // キューが積みすぎる場合は捨てさ(一定のレイテンシを保つ)
     [self pushSamples:data];
 }
 
@@ -75,7 +75,7 @@ static const NSUInteger kOutputSampleRate = 48000;
     [self.bufferLock unlock];
 }
 
-/// bool 判定ではなく内部データから自動で詰める(research R-3)
+/// bool 判定ではなく内部データから自動で詰める
 - (OSStatus)renderIntoBufferList:(AudioBufferList *)bufferList
                       frameCount:(AVAudioFrameCount)frameCount
                        isSilence:(BOOL *)isSilence {

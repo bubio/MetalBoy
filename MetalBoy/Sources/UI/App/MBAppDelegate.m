@@ -64,7 +64,7 @@ NS_ASSUME_NONNULL_BEGIN
     MBOptionParser *parser = [[MBOptionParser alloc] init];
     MBLaunchOptions *options = [parser parseArguments:arguments error:&error];
     if (options == nil) {
-        // FR-011: 診断メッセージは stderr・終了コードは 0/1/2(FR-005)
+        // 診断メッセージは stderr・終了コードは 0/1/2
         fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
         fprintf(stderr, "%s\n", parser.usageText.UTF8String);
         return (int)MBExitCodeForError(error);
@@ -73,18 +73,18 @@ NS_ASSUME_NONNULL_BEGIN
 
     MBEmulatorSession *session = [[MBEmulatorSession alloc] initWithOptions:options error:&error];
     if (session == nil) {
-        //カートリッジ・セーブ復元・エミュ起動エラー → 1 (FR-011)
+        //カートリッジ・セーブ復元・エミュ起動エラー → 1
         fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
         return (int)MBExitCodeForError(error);
     }
 
-    // キー入力割当(FR-a8): 矢印=十字キー / Z=B / X=A / Enter=Start / スペース=Select
+    // キー入力割当: 矢印=十字キー / Z=B / X=A / Enter=Start / スペース=Select
     MBWindowController *window = [[MBWindowController alloc] initWithCGSize:CGSizeMake(160 * options.scale, 144 * options.scale)];
     MBAudioEngine *audio = [[MBAudioEngine alloc] initWithVolumePercent:options.volumePercent];
 
     session.renderPort = window;
     session.audioOutPort = audio;
-    session.logPort = [[MBStderrLogPort alloc] init]; // 未実装挙動の記録(憲法 V)
+    session.logPort = [[MBStderrLogPort alloc] init]; // 未実装挙動の記録
     self.session = session;
     self.windowController = window;
     self.audioEngine = audio;
@@ -102,7 +102,7 @@ NS_ASSUME_NONNULL_BEGIN
 
     // ウィンドウを閉じたらアプリを終了する(windowWillClose: → terminate)
     window.window.delegate = self;
-    // FR-002: メニューを持たない。未設定だと AppKit が既定のアプリメニューを生成するため空にする
+    // メニューを持たない。未設定だと AppKit が既定のアプリメニューを生成するため空にする
     NSApp.mainMenu = [[NSMenu alloc] init];
     [window showWindow:self];
     [NSApp activateIgnoringOtherApps:YES];
@@ -121,7 +121,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Cmd+Q 以外で Cmd/Ctrl/Option が押されている場合は消費しない。
 - (BOOL)dispatchKeyEvent:(NSEvent *)event {
     BOOL pressed = (event.type == NSEventTypeKeyDown);
-    // Cmd+Q は終了操作(FR-002 によりメニューを持たないため、キーモニタで直接処理する)
+    // Cmd+Q は終了操作(メニューを持たないため、キーモニタで直接処理する)
     if (pressed && (event.modifierFlags & NSEventModifierFlagCommand)
         && [event.charactersIgnoringModifiers caseInsensitiveCompare:@"q"] == NSOrderedSame) {
         [NSApp terminate:self];

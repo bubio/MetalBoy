@@ -1,6 +1,6 @@
 #import "MBApu.h"
 
-// Game Boy DMG APU(4 チャンネル)。セーブ形状・UI は持たない(原則 II)。
+// Game Boy DMG APU(4 チャンネル)。セーブ形状・UI は持たない。
 //
 // 精密化(2026-10-19): 「レジスタ値の静的反映」から Pan Docs 仕様のフレームシーケンサ
 // 駆動(length/sweep/エンベロープ)へ引き上げた。

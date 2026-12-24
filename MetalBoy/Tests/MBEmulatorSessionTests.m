@@ -108,7 +108,7 @@ static NSData *MakeIllegalOpcodeROM(void) {
     XCTAssertNotNil(error);
 }
 
-// T038: セーブファイル破損(サイズ不一致)は黙って上書きせず起動失敗(research R-7)
+// セーブファイル破損(サイズ不一致)は黙って上書きせず起動失敗
 - (void)testInitFailsForCorruptSaveFile {
     uint8_t rom[0x8000];
     memset(rom, 0x00, sizeof(rom));
@@ -187,7 +187,7 @@ static NSData *MakeIllegalOpcodeROM(void) {
     XCTAssertEqual(((const uint8_t *)saved.bytes)[1], 0x42, "$A001 に書込んだ値が保存される");
 }
 
-/// 未実装挙動はセッションの logPort へ MBLogEventUnimplementedBehavior として届く(憲法 V)
+/// 未実装挙動はセッションの logPort へ MBLogEventUnimplementedBehavior として届く
 - (void)testUnimplementedBehaviorReachesLogPort {
     NSString *path = [self writeROM:MakeIllegalOpcodeROM() name:@"illegal.gb"];
     MBLaunchOptions *options = [[MBLaunchOptions alloc] initWithROMPath:path scale:3 volumePercent:50];

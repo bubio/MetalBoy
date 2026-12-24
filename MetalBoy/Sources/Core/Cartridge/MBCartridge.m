@@ -7,7 +7,7 @@ NSErrorDomain const MBCartridgeErrorDomain = @"MBCartridgeErrorDomain";
 NS_ASSUME_NONNULL_BEGIN
 
 // カートリッジ(ROM + MBC + SRAM + RTC 簡易)。
-// 対応マッパー: MBC0/1/2/3(+RTC 簡易)/5(research R-6)。MBC7/MMM01 等は非対応エラー。
+// 対応マッパー: MBC0/1/2/3(+RTC 簡易)/5。MBC7/MMM01 等は非対応エラー。
 
 @interface MBCartridge ()
 @property (nonatomic, readwrite) MBCartridgeType cartridgeType;
@@ -79,7 +79,7 @@ static int64_t MonotonicNow(void) {
 }
 
 - (void)syncRTC {
-    // 簡易実装: 経過時間の追跡のみ行い、時刻の厳密換算はしない(research R-6)
+    // 簡易実装: 経過時間の追跡のみ行い、時刻の厳密換算はしない
     self.rtcLastTick = MonotonicNow();
 }
 

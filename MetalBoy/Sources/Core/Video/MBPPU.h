@@ -2,8 +2,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Game Boy DMG PPU。160x144 RGBA8 フレームバッファの生成だけを行う(UI 描画はしない・
-/// 原則 II)。research R-2: 描画・スケール・フィルタは UI 層の MBRenderPort 実装に属する。
+/// Game Boy DMG PPU。160x144 RGBA8 フレームバッファの生成だけを行う(UI 描画はしない)。
+/// 描画・スケール・フィルタは UI 層の MBRenderPort 実装に属する。
 /// 機能範囲: BG / ウィンドウ / スプライト / 背景パレット / LY/STAT/ VBlank 割り込み。
 @interface MBPPU : NSObject
 

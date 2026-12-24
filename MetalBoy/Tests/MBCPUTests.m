@@ -24,7 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
     XCTAssertEqual(cpu.registerH, 0x01);
     XCTAssertEqual(cpu.registerL, 0x4D);
     XCTAssertEqual(cpu.sp, 0xFFFE);
-    XCTAssertEqual(cpu.pc, 0x0100);   // BIOS なし → $0100 開始(research R-5)
+    XCTAssertEqual(cpu.pc, 0x0100);   // BIOS なし → $0100 開始
     XCTAssertFalse(cpu.ime);
 }
 
@@ -314,7 +314,7 @@ NS_ASSUME_NONNULL_BEGIN
     XCTAssertEqual((cpu.registerF & 0x40), 0x40, "DEC (HL): N");
     XCTAssertEqual((cpu.registerF & 0x20), 0x20, "DEC (HL): 貸借 H");
 }
-/// DMG 未定義オペコード($D3 等)は NOP 扱いのまま、未実装挙動として 1 回だけ通知する(憲法 V)
+/// DMG 未定義オペコード($D3 等)は NOP 扱いのまま、未実装挙動として 1 回だけ通知する
 - (void)testIllegalOpcodeReportsUnimplementedBehaviorOnce {
     MBCPU *cpu = [[MBCPU alloc] init];
     MBTestBus *bus = [self makeBus];

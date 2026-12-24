@@ -3,17 +3,17 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// エミュレーションセッション(contracts/layer-ports.md)。UI 層は
+/// エミュレーションセッション。UI 層は
 /// renderPort / audioOutPort / inputPort の実装をセットする。
-/// セッションがスレッドでフレーム駆動する(research R-2, 59.727fps 実時間)。
+/// セッションがスレッドでフレーム駆動する(59.727fps 実時間)。
 /// ヘッドレス使用時は、リポートに nil ポートを許容する(テスト ROM ランナー)。
 
 @class MBLaunchOptions;
 
 @interface MBEmulatorSession : NSObject <MBInputPort>
 
-/// 生成は ROM 解析 → BIOS なし初期化 → セーブ復元(FR-013)。解析/検証エラーは
-/// error に 1:1 分類の NSError(FR-011) を設定して nil を返す
+/// 生成は ROM 解析 → BIOS なし初期化 → セーブ復元。解析/検証エラーは
+/// error に 1:1 分類の NSError を設定して nil を返す
 - (nullable instancetype)initWithOptions:(MBLaunchOptions *)options
                                    error:(NSError *_Nullable *_Nullable)error;
 
@@ -26,13 +26,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// 実時間でエミュレーションを開始する(別スレッド)。stop を呼ぶまで戻らない
 - (void)run;
 
-/// クリーン停止: セーブ書出し → リソース解放(FR-010)。書込み失敗は error を返す
+/// クリーン停止: セーブ書出し → リソース解放。書込み失敗は error を返す
 - (BOOL)stopAndReturnError:(NSError **)error;
 
 /// 停止済みか
 @property (nonatomic, readonly) BOOL stopped;
 
-/// ヘッドレス駆動用: 指定フレーム数を可能な限り短時間で走らせる(research R-9)
+/// ヘッドレス駆動用: 指定フレーム数を可能な限り短時間で走らせる
 - (void)runFrames:(NSUInteger)frames;
 
 /// Serial 出力収集(テスト ROM 判定・診断用)。nil でクリア

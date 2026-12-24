@@ -25,7 +25,7 @@ NSErrorDomain const MBSaveFileErrorDomain = @"MBSaveFileErrorDomain";
     NSString *path = self.path;
     NSFileManager *manager = [NSFileManager defaultManager];
     if (![manager fileExistsAtPath:path]) {
-        return nil; // 無ければ nil(エラーにもしない・FR-013/FR-014)
+        return nil; // 無ければ nil(エラーにもしない)
     }
     NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:error];
     if (data == nil) {

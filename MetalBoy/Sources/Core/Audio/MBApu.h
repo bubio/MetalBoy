@@ -2,8 +2,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// Game Boy DMG APU。PCM サンプル生成だけを行う(再生・音量はしない・原則 II)。
-/// UI 側の MBAudioOutPort 実装が最終的なゲインを適用する(research R-3)。
+/// Game Boy DMG APU。PCM サンプル生成だけを行う(再生・音量はしない)。
+/// UI 側の MBAudioOutPort 実装が最終的なゲインを適用する。
 /// 機能範囲: 4 チャンネル(2 方形波 / 1 波形メモリ / 1 ノイズ)、frame sequencer、
 /// NR50/NR51 によるステレオミックス。
 @interface MBApu : NSObject

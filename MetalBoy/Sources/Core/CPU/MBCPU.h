@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setIfRegister:(uint8_t)value;
 @end
 
-/// Game Boy DMG CPU(SM83)。BIOS なし DMG 電源投入相当の初期値を持つ(research R-5)。
+/// Game Boy DMG CPU(SM83)。BIOS なし DMG 電源投入相当の初期値を持つ。
 /// 命令は SM83 命令一式 + CB。タイマ・割り込みは bus 経由の IF に反映。
 @interface MBCPU : NSObject
 
