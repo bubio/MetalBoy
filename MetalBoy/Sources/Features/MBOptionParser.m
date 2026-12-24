@@ -114,11 +114,18 @@ static NSInteger ParseUnsignedInteger(NSString *text) {
                                       volumePercent:(volumeSet ? volume : 50)];
 }
 
-- (NSString *)usageText {
-    return @"用法: MetalBoy [--scale 1-8] [--volume 0-100] <rom-path>\n"
-           @"  <rom-path>   Game Boy ROM ファイルのパス(必須)\n"
-           @"  --scale N    画面スケール 1〜8(既定 3)\n"
-           @"  --volume P   音量 0〜100(既定 50)";
++ (BOOL)argumentsRequestHelp:(NSArray<NSString *> *)arguments {
+    return [arguments containsObject:@"--help"] || [arguments containsObject:@"-h"];
+}
+
+- (NSString *)usageTextWithVersion:(NSString *)version {
+    return [NSString stringWithFormat:
+            @"MetalBoy %@\n"
+            @"用法: MetalBoy [--scale 1-8] [--volume 0-100] <rom-path>\n"
+            @"  <rom-path>   Game Boy ROM ファイルのパス(必須)\n"
+            @"  --scale N    画面スケール 1〜8(既定 3)\n"
+            @"  --volume P   音量 0〜100(既定 50)\n"
+            @"  --help, -h   このヘルプを表示して終了", version];
 }
 
 @end

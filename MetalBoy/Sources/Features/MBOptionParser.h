@@ -22,8 +22,11 @@ typedef NS_ENUM(NSUInteger, MBParserFailure) {
 - (nullable MBLaunchOptions *)parseArguments:(NSArray<NSString *> *)arguments
                                        error:(NSError *_Nullable *_Nullable)error;
 
-/// 使用法の 1 行説明(stdout は使わず stderr 用)
-- (NSString *)usageText;
+/// `--help` / `-h` が含まれるか。他の引数に誤りがあってもヘルプを優先する。
++ (BOOL)argumentsRequestHelp:(NSArray<NSString *> *)arguments;
+
+/// バージョンと使用法の説明(ヘルプと引数エラーで共用)
+- (NSString *)usageTextWithVersion:(NSString *)version;
 
 @end
 

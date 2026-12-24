@@ -56,6 +56,7 @@ done
 echo "OK: $(basename "$zip")(macOS $min 以降)"
 
 [ -n "$rom" ] || exit 0
+"$binary" --help | grep -qxF "MetalBoy $version" || fail "ヘルプにバージョン $version が表示されない"
 # 実行中のアーキテクチャで起動し、描画・音声を動かしたまま SIGINT で正常終了することを確認する
 cp "$rom" "$tmp/smoke.gb"
 "$binary" --volume 0 "$tmp/smoke.gb" 2> "$tmp/stderr" &

@@ -47,6 +47,15 @@ Usage: MetalBoy [--scale 1-8] [--volume 0-100] <rom-path>
   <rom-path>    GAME BOY ROM ファイルのパス(必須)
   --scale N     画面スケール。整数 1〜8(既定 3)
   --volume P    音量。整数 0〜100(既定 50)
+  --help, -h    バージョンと使い方を表示して終了
+```
+
+`open` でも起動できます。この場合、ROM は絶対パスで指定してください。
+ヘルプやエラーは、`open` を実行したターミナルに表示します。
+
+```sh
+open MetalBoy.app --args --scale 4 /path/to/game.gb
+open MetalBoy.app --args --help
 ```
 
 オプションを省略した場合は既定値(スケール x3・音量 50%)で起動します。

@@ -1,6 +1,7 @@
 #import "MBAppDelegate.h"
 #import "MBWindowController.h"
 #import "MBAudioEngine.h"
+#import "MBTerminalOutput.h"
 #import "MBOptionParser.h"
 #import "MBLaunchOptions.h"
 #import "MBEmulatorSession.h"
@@ -25,6 +26,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// CLI 起動本体。返り値 = プロセス終了コード(0=正常, 1=ランタイム, 2=引数)
 - (int)applicationMain {
+    MBAttachOutputToLaunchingTerminal();
+
     NSApplication *app = [NSApplication sharedApplication];
     app.delegate = self;
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
@@ -62,11 +65,17 @@ NS_ASSUME_NONNULL_BEGIN
 
     NSError *error = nil;
     MBOptionParser *parser = [[MBOptionParser alloc] init];
+    NSString *version = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+    NSString *usage = [parser usageTextWithVersion:version];
+    if ([MBOptionParser argumentsRequestHelp:arguments]) {
+        fprintf(stdout, "%s\n", usage.UTF8String);
+        return 0;
+    }
     MBLaunchOptions *options = [parser parseArguments:arguments error:&error];
     if (options == nil) {
         // 診断メッセージは stderr・終了コードは 0/1/2
         fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
-        fprintf(stderr, "%s\n", parser.usageText.UTF8String);
+        fprintf(stderr, "%s\n", usage.UTF8String);
         return (int)MBExitCodeForError(error);
     }
     self.options = options;
