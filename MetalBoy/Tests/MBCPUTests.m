@@ -219,6 +219,33 @@ NS_ASSUME_NONNULL_BEGIN
     XCTAssertEqual(cpu.registerB, 0x03);
 }
 
+/// EI 直後の HALT で要求が保留中なら、割り込みを処理したあと HALT へ戻って次の要求を待つ(Pan Docs)。
+/// HALT バグの「2 回読み」がハンドラ先頭へ持ち越されると PUSH が二重になり、スタックがずれて
+/// 暴走する(Tobu Tobu Girl で発生)
+- (void)testInterruptAfterEIHaltReturnsToHalt {
+    MBCPU *cpu = [[MBCPU alloc] init];
+    MBTestBus *bus = [self makeBus];
+    // EI / HALT / NOP、ハンドラは PUSH HL / POP HL / RETI
+    [bus loadProgram:@[@0xFB, @0x76, @0x00] atAddress:0x0100];
+    [bus loadProgram:@[@0xE5, @0xE1, @0xD9] atAddress:0x0050];
+    bus.ieRegisterValue = 0x04;
+    bus.busIfRegister = 0x04;
+    uint16_t spBefore = cpu.sp;
+    [cpu stepWithBus:bus];           // EI
+    [cpu stepWithBus:bus];           // HALT(IME の有効化待ち中に実行)
+    [cpu stepWithBus:bus];           // 割り込み受付
+    XCTAssertEqual(cpu.pc, 0x0050);
+    [cpu stepWithBus:bus];           // PUSH HL
+    XCTAssertEqual(cpu.pc, 0x0051, "ハンドラの先頭命令は 1 回だけ実行される");
+    [cpu stepWithBus:bus];           // POP HL
+    [cpu stepWithBus:bus];           // RETI
+    XCTAssertEqual(cpu.pc, 0x0101, "HALT の番地へ戻る");
+    XCTAssertEqual(cpu.sp, spBefore);
+    [cpu stepWithBus:bus];           // HALT(保留中の要求なし → 停止)
+    [cpu stepWithBus:bus];
+    XCTAssertEqual(cpu.pc, 0x0102, "次の割り込み要求まで停止する");
+}
+
 // LDH (C),A / LDH A,(C): 実 ROM(Tetris 等)の OAM DMA スタブコピーが壊れていた回帰
 - (void)testLDHCWriteAndRead {
     MBCPU *cpu = [[MBCPU alloc] init];

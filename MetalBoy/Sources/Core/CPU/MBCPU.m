@@ -241,6 +241,12 @@ static inline BOOL CondPass(MBCPU *self, NSUInteger cond) {
             if (serviceable & kIFBits[i]) {
                 _ime = NO;
                 _halted = NO;
+                if (_haltBug) {
+                    // EI 直後の HALT に保留中の要求があった場合: HALT の番地を戻り先にし、
+                    // ハンドラから戻ったあと HALT をもう一度実行する(Pan Docs)
+                    _haltBug = NO;
+                    _pc--;
+                }
                 uint16_t returnPC = _pc;
                 // 実機: 2 internal + PC push(W,W=push 内で tick)+ 1 internal の 5 M-cycle
                 [self tickBusTimes:bus count:2];
