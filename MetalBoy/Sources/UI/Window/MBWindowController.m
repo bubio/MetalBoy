@@ -74,7 +74,7 @@ static NSString * const kShaderSource = @
     if (self) {
         _device = MTLCreateSystemDefaultDevice();
         if (_device == nil) {
-            // Metal 非対応環境は呼び出し側で presentation 失敗として扱う
+            // Metal 非対応環境は呼び出し側が canRender で判定して起動を中止する
             return self;
         }
         _commandQueue = [_device newCommandQueue];
@@ -111,6 +111,10 @@ static NSString * const kShaderSource = @
         }
     }
     return self;
+}
+
+- (BOOL)canRender {
+    return self.pipelineState != nil && self.texture != nil;
 }
 
 #pragma mark - MBRenderPort(エミュレーションスレッドから呼ばれる)

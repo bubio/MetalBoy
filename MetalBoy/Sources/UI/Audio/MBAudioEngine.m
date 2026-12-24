@@ -6,33 +6,34 @@ NS_ASSUME_NONNULL_BEGIN
 static const NSUInteger kOutputSampleRate = 48000;
 
 @interface MBAudioEngine ()
-@property (nonatomic, strong) AVAudioEngine *engine;
-@property (nonatomic, strong) AVAudioSourceNode *sourceNode;
-@property (nonatomic, strong) AVAudioFormat *format;
 @property (nonatomic, strong) NSMutableData *sampleBuffer;
-@property (nonatomic) NSLock *bufferLock;
+@property (nonatomic) NSLock *bufferLock; // sampleBuffer と volumePercent を保護する
 @property (nonatomic, readwrite) NSUInteger volumePercent;
+- (void)renderIntoBufferList:(AudioBufferList *)bufferList frameCount:(UInt32)frameCount;
 @end
 
-@implementation MBAudioEngine
+static OSStatus MBAudioRenderCallback(void *refCon,
+                                      AudioUnitRenderActionFlags *actionFlags,
+                                      const AudioTimeStamp *timestamp,
+                                      UInt32 busNumber,
+                                      UInt32 frameCount,
+                                      AudioBufferList * _Nullable bufferList) {
+    if (bufferList != NULL) {
+        [(__bridge MBAudioEngine *)refCon renderIntoBufferList:bufferList frameCount:frameCount];
+    }
+    return noErr;
+}
+
+@implementation MBAudioEngine {
+    AudioUnit _Nullable _outputUnit;
+}
 
 - (instancetype)initWithVolumePercent:(NSUInteger)volumePercent {
     self = [super init];
     if (self) {
-        _volumePercent = MIN(MAX(volumePercent, 0), 100);
+        _volumePercent = MIN(volumePercent, 100);
         _sampleBuffer = [NSMutableData data];
         _bufferLock = [[NSLock alloc] init];
-        _engine = [[AVAudioEngine alloc] init];
-        _format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:(double)kOutputSampleRate
-                                                                channels:2];
-        __weak MBAudioEngine *weakSelf = self;
-        _sourceNode = [[AVAudioSourceNode alloc] initWithFormat:_format renderBlock:^OSStatus(BOOL *isSilence, const AudioTimeStamp *timestamp, AVAudioFrameCount frameCount, AudioBufferList *outputData) {
-            return [weakSelf renderIntoBufferList:outputData frameCount:frameCount isSilence:isSilence];
-        }];
-        [_engine attachNode:_sourceNode];
-        [_engine connect:_sourceNode to:_engine.mainMixerNode format:_format];
-        [_engine connect:_engine.mainMixerNode to:_engine.outputNode format:_format];
-        _engine.mainMixerNode.outputVolume = (float)((float)volumePercent / 100.0f);
     }
     return self;
 }
@@ -42,15 +43,13 @@ static const NSUInteger kOutputSampleRate = 48000;
 }
 
 - (void)dealloc {
-    if (self.engine != nil && self.engine.isRunning) {
-        [self.engine stop];
-    }
+    [self disposeOutputUnit];
 }
 
 - (void)setVolumePercent:(NSUInteger)volumePercent {
-    volumePercent = MIN(MAX(volumePercent, 0), 100);
-    _volumePercent = volumePercent;
-    self.engine.mainMixerNode.outputVolume = (float)(volumePercent / 100.0);
+    [self.bufferLock lock];
+    _volumePercent = MIN(volumePercent, 100);
+    [self.bufferLock unlock];
 }
 
 #pragma mark - MBAudioOutPort
@@ -75,47 +74,81 @@ static const NSUInteger kOutputSampleRate = 48000;
     [self.bufferLock unlock];
 }
 
-/// bool 判定ではなく内部データから自動で詰める
-- (OSStatus)renderIntoBufferList:(AudioBufferList *)bufferList
-                      frameCount:(AVAudioFrameCount)frameCount
-                       isSilence:(BOOL *)isSilence {
-    if (isSilence) { *isSilence = NO; }
-    NSUInteger neededInt16 = (NSUInteger)frameCount * 2; // ステレオ(2ch × frames)
-    NSUInteger needBytes = neededInt16 * sizeof(int16_t);
-
+/// 出力フォーマット(float32 非インターリーブ 2ch)へ変換して詰める。不足分は無音にする
+- (void)renderIntoBufferList:(AudioBufferList *)bufferList frameCount:(UInt32)frameCount {
     [self.bufferLock lock];
-    NSUInteger bytesToTake = MIN(self.sampleBuffer.length, needBytes);
-    NSData *chunk = [NSData dataWithBytes:self.sampleBuffer.bytes length:bytesToTake];
-    if (bytesToTake > 0) {
-        [self.sampleBuffer replaceBytesInRange:NSMakeRange(0, bytesToTake) withBytes:NULL length:0];
-    }
-    [self.bufferLock unlock];
-
-    const int16_t *source = (const int16_t *)chunk.bytes;
-    for (NSUInteger channel = 0; channel < bufferList->mNumberBuffers; channel++) {
+    const int16_t *source = (const int16_t *)self.sampleBuffer.bytes;
+    NSUInteger framesToTake = MIN(self.sampleBuffer.length / (2 * sizeof(int16_t)), (NSUInteger)frameCount);
+    float gain = (float)self.volumePercent / 100.0f / 32768.0f;
+    for (UInt32 channel = 0; channel < bufferList->mNumberBuffers; channel++) {
         AudioBuffer *buffer = &bufferList->mBuffers[channel];
         float *output = (float *)buffer->mData;
-        buffer->mNumberChannels = 1;
         for (NSUInteger frame = 0; frame < frameCount; frame++) {
-            NSUInteger idx = frame * 2 + channel;
-            if (idx < chunk.length / sizeof(int16_t)) {
-                output[frame] = (float)(source[idx] / 32768.0);
-            } else {
-                output[frame] = 0.0f; // データ不足 → 無音
-            }
+            output[frame] = frame < framesToTake ? source[frame * 2 + channel] * gain : 0.0f;
         }
         buffer->mDataByteSize = (UInt32)(frameCount * sizeof(float));
     }
-    return noErr;
+    [self.sampleBuffer replaceBytesInRange:NSMakeRange(0, framesToTake * 2 * sizeof(int16_t))
+                                 withBytes:NULL
+                                    length:0];
+    [self.bufferLock unlock];
 }
 
+#pragma mark - 出力デバイス
+
 - (BOOL)start {
-    NSError *error = nil;
-    if (![self.engine startAndReturnError:&error]) {
-        NSLog(@"AVAudioEngine start failed: %@", error);
+    if (_outputUnit != NULL) return YES;
+    OSStatus status = [self openOutputUnit];
+    if (status != noErr) {
+        NSLog(@"音声出力を開始できません(OSStatus %d)", (int)status);
+        [self disposeOutputUnit];
         return NO;
     }
     return YES;
+}
+
+- (OSStatus)openOutputUnit {
+    AudioComponentDescription description = {
+        .componentType = kAudioUnitType_Output,
+        .componentSubType = kAudioUnitSubType_DefaultOutput,
+        .componentManufacturer = kAudioUnitManufacturer_Apple,
+    };
+    AudioComponent component = AudioComponentFindNext(NULL, &description);
+    if (component == NULL) return kAudioUnitErr_NoConnection;
+    OSStatus status = AudioComponentInstanceNew(component, &_outputUnit);
+    if (status != noErr) return status;
+
+    // デバイスとのサンプルレート差は AudioUnit 側が変換する
+    AudioStreamBasicDescription format = {
+        .mSampleRate = kOutputSampleRate,
+        .mFormatID = kAudioFormatLinearPCM,
+        .mFormatFlags = (AudioFormatFlags)kAudioFormatFlagsNativeFloatPacked | kAudioFormatFlagIsNonInterleaved,
+        .mBytesPerPacket = sizeof(float),
+        .mFramesPerPacket = 1,
+        .mBytesPerFrame = sizeof(float),
+        .mChannelsPerFrame = 2,
+        .mBitsPerChannel = 8 * sizeof(float),
+    };
+    status = AudioUnitSetProperty(_outputUnit, kAudioUnitProperty_StreamFormat,
+                                  kAudioUnitScope_Input, 0, &format, sizeof(format));
+    if (status != noErr) return status;
+
+    AURenderCallbackStruct callback = { MBAudioRenderCallback, (__bridge void *)self };
+    status = AudioUnitSetProperty(_outputUnit, kAudioUnitProperty_SetRenderCallback,
+                                  kAudioUnitScope_Input, 0, &callback, sizeof(callback));
+    if (status != noErr) return status;
+
+    status = AudioUnitInitialize(_outputUnit);
+    if (status != noErr) return status;
+    return AudioOutputUnitStart(_outputUnit);
+}
+
+- (void)disposeOutputUnit {
+    if (_outputUnit == NULL) return;
+    AudioOutputUnitStop(_outputUnit);
+    AudioUnitUninitialize(_outputUnit);
+    AudioComponentInstanceDispose(_outputUnit);
+    _outputUnit = NULL;
 }
 
 @end

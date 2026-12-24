@@ -1,0 +1,118 @@
+name: CI
+
+# test    : arm64 / x86_64 の実機アーキテクチャで単体テストとテスト ROM を実行
+# package : Universal の配布 ZIP を作成
+# verify  : 作った ZIP を別ランナーで展開し、内容と起動を確認
+# publish : GitHub Release の公開時だけ、検証済みの ZIP を添付
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "MetalBoy/**"
+      - "scripts/**"
+      - "README.md"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths: *paths
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runs-on: macos-15
+          - arch: x86_64
+            runs-on: macos-15-intel
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 30
+    env:
+      # ホストランナーで使える最古の Xcode。macOS 10.13 を対象にできる(Xcode 27 は不可)
+      DEVELOPER_DIR: /Applications/Xcode_16.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache test ROMs
+        uses: actions/cache@v6
+        with:
+          path: test-roms
+          key: test-roms-${{ hashFiles('scripts/fetch_test_roms.sh') }}
+      - name: Unit tests and test ROMs
+        run: ./scripts/test.sh
+
+  package:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      # ホストランナーで使える最古の Xcode。macOS 10.13 を対象にできる(Xcode 27 は不可)
+      DEVELOPER_DIR: /Applications/Xcode_16.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build universal package
+        run: ./scripts/package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MetalBoy-macos-universal
+          path: dist/*.zip
+          if-no-files-found: error
+
+  verify:
+    name: verify (${{ matrix.runs-on }})
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache test ROMs
+        uses: actions/cache@v6
+        with:
+          path: test-roms
+          key: test-roms-${{ hashFiles('scripts/fetch_test_roms.sh') }}
+      - run: ./scripts/fetch_test_roms.sh
+      - uses: actions/download-artifact@v8
+        with:
+          name: MetalBoy-macos-universal
+          path: dist
+      - name: Verify package and launch
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          ./scripts/check_package.sh dist/*.zip ${RELEASE_TAG:+--tag "$RELEASE_TAG"} \
+            --smoke test-roms/blargg/cpu_instrs/individual/01-special.gb
+
+  publish:
+    needs: [test, verify]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: MetalBoy-macos-universal
+          path: dist
+      - name: Attach package and checksum to the release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          sha256sum -- *.zip > SHA256SUMS
+          gh release upload "$RELEASE_TAG" ./*.zip SHA256SUMS --clobber

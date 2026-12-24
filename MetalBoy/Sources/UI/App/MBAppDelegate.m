@@ -80,6 +80,13 @@ NS_ASSUME_NONNULL_BEGIN
 
     // キー入力割当: 矢印=十字キー / Z=B / X=A / Enter=Start / スペース=Select
     MBWindowController *window = [[MBWindowController alloc] initWithCGSize:CGSizeMake(160 * options.scale, 144 * options.scale)];
+    if (!window.canRender) {
+        error = [NSError errorWithDomain:MBErrorDomain code:MBErrorCodeWindowUnavailable userInfo:@{
+            NSLocalizedFailureReasonErrorKey: @"Metal を利用できないため起動できません(Metal 対応の Mac が必要です)",
+        }];
+        fprintf(stderr, "%s\n", MBUserFacingMessageForError(error).UTF8String);
+        return (int)MBExitCodeForError(error);
+    }
     MBAudioEngine *audio = [[MBAudioEngine alloc] initWithVolumePercent:options.volumePercent];
 
     session.renderPort = window;

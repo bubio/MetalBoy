@@ -3,6 +3,12 @@
 精度検査で使用するスイートと合格基準の一覧。
 本リポジトリは ROM を同梱・配布しない(restore: 入手はユーザー側で行う)。
 
+## 一括実行(CI と同じ)
+
+`./scripts/test.sh` が、固定バージョンの ROM を `test-roms/` に取得して blargg と Mooneye を判定する。
+Mooneye の不合格の集合は `scripts/mooneye-expected-failures.txt` と完全一致する必要があり、
+コア修正で合格が増えたときはこのファイルも更新する。
+
 ## ROM パスの指定方式
 
 テスト ROM は **外部パス指定のみ**。リポジトリ内に置かない
