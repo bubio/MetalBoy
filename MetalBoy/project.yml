@@ -44,6 +44,8 @@ targets:
     dependencies:
       - sdk: MetalKit.framework
       - sdk: AudioToolbox.framework
+      - sdk: GameController.framework
+      - sdk: IOKit.framework
       - target: MetalBoyFeatures
       - target: MetalBoyCore
     settings:
@@ -79,11 +81,14 @@ targets:
     sources:
       - path: Tests
       - path: Sources/UI/Audio
+      - path: Sources/UI/Input
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - sdk: AudioToolbox.framework
+      - sdk: GameController.framework
+      - sdk: IOKit.framework
       - target: MetalBoyFeatures
       - target: MetalBoyCore
 schemes:

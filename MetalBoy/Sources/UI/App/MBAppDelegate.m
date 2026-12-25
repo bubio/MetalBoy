@@ -1,10 +1,12 @@
 #import "MBAppDelegate.h"
 #import "MBWindowController.h"
 #import "MBAudioEngine.h"
+#import "MBGamepadInput.h"
 #import "MBTerminalOutput.h"
 #import "MBOptionParser.h"
 #import "MBLaunchOptions.h"
 #import "MBEmulatorSession.h"
+#import "MBInputMixer.h"
 #import "MBErrors.h"
 #import "MBPorts.h"
 #import "MBTestROMReport.h"
@@ -18,6 +20,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) MBWindowController *windowController;
 @property (nonatomic, strong) MBAudioEngine *audioEngine;
 @property (nonatomic, strong) MBLaunchOptions *options;
+@property (nonatomic, strong) MBInputMixer *inputMixer;
+@property (nonatomic, strong) MBGamepadInput *gamepadInput;
 @property (nonatomic, strong) id localKeyEventMonitor;
 @property (nonatomic) dispatch_source_t sigintSource;
 @end
@@ -108,6 +112,10 @@ NS_ASSUME_NONNULL_BEGIN
     // 音声出力を開始(0% の場合もノードは起動し、ゲイン 0 で完全無音)
     [audio start];
 
+    self.inputMixer = [[MBInputMixer alloc] initWithPort:session];
+    self.gamepadInput = [[MBGamepadInput alloc] initWithMixer:self.inputMixer];
+    [self.gamepadInput start];
+
     // キーイベントのモニタリング(ゲームキーはここで消費し AppKit へ渡さない。
     // 未処理キーとして responder chain まで届くと NSBeep が鳴るため)
     __weak MBAppDelegate *weakSelf = self;
@@ -161,7 +169,7 @@ NS_ASSUME_NONNULL_BEGIN
         case ' ':                     button = MBButtonSelect; break;
         default: return NO;
     }
-    [self.session setButton:button pressed:pressed];
+    [self.inputMixer setButton:button pressed:pressed forSource:@"keyboard"];
     return YES;
 }
 

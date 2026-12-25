@@ -98,6 +98,22 @@ open MetalBoy.app --args --help
 | スペース | Select |
 | Cmd+Q / ウィンドウを閉じる | 終了 |
 
+### コントローラー操作
+
+macOS が対応するゲームコントローラーを接続すると、そのまま使えます(起動後の接続も可)。
+割当は固定で、キーボードと同時に使えます。
+
+| コントローラー | ボタン |
+|---|---|
+| 十字キー / 左スティック | 十字キー(↑↓←→) |
+| 右ボタン / 上ボタン(Xbox: B / Y、PlayStation: ○ / △) | A |
+| 下ボタン / 左ボタン(Xbox: A / X、PlayStation: × / □) | B |
+| メニューボタン(PlayStation: OPTIONS) / R1・RB | Start |
+| オプションボタン(PlayStation: SHARE・CREATE) / L1・LB | Select |
+
+Xbox / PlayStation のコントローラーは macOS 10.15 以降が必要です。10.14 以前は MFi 対応のもののみで、
+Start / Select には R1 / L1 を使います。
+
 ゲーム進行以外のランタイム操作(ポーズ等)はありません。終了操作のみです。
 
 ### セーブデータ
@@ -164,7 +180,7 @@ GitHub Release を公開します。CI が検証済みの ZIP と `SHA256SUMS` �
 |---|---|
 | **MetalBoyCore** (static lib) | CPU / Memory / Cartridge / PPU / APU / Joypad。OS 依存を排除したポータブルな純粋コア |
 | **MetalBoyFeatures** (static lib) | `MBEmulatorSession`、オプション解析、`.sav` 入出力、エラー変換。UI との境界はプロトコル(`Ports/MBPorts.h`) |
-| **MetalBoy** (app) | AppKit + MetalKit + AudioToolbox によるポート実装 |
+| **MetalBoy** (app) | AppKit + MetalKit + AudioToolbox + GameController によるポート実装 |
 
 ドキュメント:
 
