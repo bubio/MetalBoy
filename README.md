@@ -2,11 +2,31 @@
 
 macOS 10.13 以降で動作する GAME BOY(DMG) エミュレーター。Objective-C + Metal 製。
 
+<p align="center">
+  <a href="https://github.com/bubio/MetalBoy/releases/latest">
+    <img src="https://img.shields.io/github/v/release/bubio/MetalBoy" alt="Latest Release">
+  </a>
+  <a href="https://github.com/bubio/MetalBoy/actions/workflows/ci.yml">
+    <img src="https://github.com/bubio/MetalBoy/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
+  </a>
+  <a href="https://github.com/bubio/MetalBoy/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/bubio/MetalBoy" alt="License">
+  </a>
+  <a href="https://github.com/bubio/MetalBoy/releases/latest">
+    <img src="https://img.shields.io/github/downloads/bubio/MetalBoy/total.svg" alt="Downloads">
+  </a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="MetalBoy で Tobu Tobu Girl のタイトル画面を表示したところ" width="592"><br>
+  <sub>Screenshot: <a href="https://tangramgames.itch.io/tobutobugirl">Tobu Tobu Girl</a> by Tangram Games, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub>
+</p>
+
 ## 概要
 
 MetalBoy は初代 GAME BOY(DMG) のゲームを遊べる CLI 起動型のエミュレーターです。
 ターミナルから ROM ファイルを指定して起動すると、ゲーム画面のウィンドウと音声だけで遊べます。
-エミュ表示以外の GUI(メニュー・設定画面など)を持たず、オプションも設定ファイルも使いません。
+ゲーム画面以外の GUI(メニュー・設定画面など)や設定ファイルはなく、設定は起動時のオプションだけで行います。
 
 - 対応カートリッジ: MBC0 / MBC1 / MBC2 / MBC3(+RTC 簡易) / MBC5
 - CGB(GAME BOY Color) 専用 ROM は非対応(起動時にエラー終了)
