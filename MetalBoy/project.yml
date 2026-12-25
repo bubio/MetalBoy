@@ -1,7 +1,7 @@
 name: MetalBoy
 options:
   bundleIdPrefix: com.metalboy
-  # Xcode 16 が対応する下限。arm64 スライスは自動的に 11.0 になる
+  # Xcode 16 が対応する下限。arm64 版は自動的に 11.0 になる
   deploymentTarget:
     macOS: "10.13"
   createIntermediateGroups: true

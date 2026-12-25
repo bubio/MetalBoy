@@ -1,8 +1,8 @@
 name: CI
 
 # test    : arm64 / x86_64 の実機アーキテクチャで単体テストとテスト ROM を実行
-# package : Universal の配布 ZIP を作成
-# verify  : 作った ZIP を別ランナーで展開し、内容と起動を確認
+# package : Apple シリコン / Intel それぞれの配布 ZIP を作成
+# verify  : 作った ZIP を対応するアーキテクチャの別ランナーで展開し、内容と起動を確認
 # publish : GitHub Release の公開時だけ、検証済みの ZIP を添付
 
 on:
@@ -60,12 +60,17 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_16.0.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
-      - name: Build universal package
+      - name: Build packages
         run: ./scripts/package.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: MetalBoy-macos-universal
-          path: dist/*.zip
+          name: MetalBoy-macos-apple_silicon
+          path: dist/*-macos-apple_silicon.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MetalBoy-macos-intel
+          path: dist/*-macos-intel.zip
           if-no-files-found: error
 
   verify:
@@ -74,7 +79,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runs-on: [macos-15, macos-15-intel, macos-26]
+        include:
+          - runs-on: macos-15
+            label: apple_silicon
+          - runs-on: macos-26
+            label: apple_silicon
+          - runs-on: macos-15-intel
+            label: intel
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 15
     steps:
@@ -87,7 +98,7 @@ jobs:
       - run: ./scripts/fetch_test_roms.sh
       - uses: actions/download-artifact@v8
         with:
-          name: MetalBoy-macos-universal
+          name: MetalBoy-macos-${{ matrix.label }}
           path: dist
       - name: Verify package and launch
         env:
@@ -105,9 +116,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: MetalBoy-macos-universal
+          pattern: MetalBoy-macos-*
+          merge-multiple: true
           path: dist
-      - name: Attach package and checksum to the release
+      - name: Attach packages and checksums to the release
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}

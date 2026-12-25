@@ -42,7 +42,13 @@ MetalBoy は初代 GAME BOY(DMG) のゲームを遊べる CLI 起動型のエミ
 
 ## インストール
 
-[Releases](https://github.com/bubio/MetalBoy/releases) の `MetalBoy-<version>-macos-universal.zip` を展開します。
+[Releases](https://github.com/bubio/MetalBoy/releases) から、お使いの Mac に合う ZIP をダウンロードして展開します。
+
+| Mac | ファイル |
+|---|---|
+| Apple シリコン | `MetalBoy-<version>-macos-apple_silicon.zip` |
+| Intel | `MetalBoy-<version>-macos-intel.zip` |
+
 公証(notarization)を受けていないため、初回のみ隔離属性を外してください。
 
 ```sh
@@ -141,8 +147,10 @@ xcodebuild -project MetalBoy.xcodeproj -scheme MetalBoy -destination 'platform=m
 ### 配布とリリース
 
 ```sh
-./scripts/package.sh    # dist/ に Universal ZIP を作成
-./scripts/check_package.sh dist/MetalBoy-<version>-macos-universal.zip   # Xcode 27 で作った場合は --min-macos 12.0
+./scripts/package.sh    # dist/ に Apple シリコン版と Intel 版の ZIP を作成
+# ZIP ごとに検査する。Xcode 27 で作った場合は --min-macos 12.0 を付ける
+./scripts/check_package.sh dist/MetalBoy-<version>-macos-apple_silicon.zip
+./scripts/check_package.sh dist/MetalBoy-<version>-macos-intel.zip
 ```
 
 リリース時は `MetalBoy/project.yml` の `MARKETING_VERSION` を更新し、同じ番号のタグ(`vX.Y.Z`)で
